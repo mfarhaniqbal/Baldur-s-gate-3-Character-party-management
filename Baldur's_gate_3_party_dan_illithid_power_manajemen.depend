@@ -1,0 +1,19 @@
+# depslib dependency file v1.0
+1798032220 source:d:\grind\coolyeah\smt5\struktur data\materi\tubes\repo\baldur's_gate_3_party_dan_illithid_power_manajemen\src\characterregistry.cpp
+	"../include/CharacterRegistry.h"
+	<iostream>
+	<iomanip>
+	<algorithm>
+	<cctype>
+
+1798032046 d:\grind\coolyeah\smt5\struktur data\materi\tubes\repo\baldur's_gate_3_party_dan_illithid_power_manajemen\include\characterregistry.h
+	"Character.h"
+	<string>
+
+1798031741 d:\grind\coolyeah\smt5\struktur data\materi\tubes\repo\baldur's_gate_3_party_dan_illithid_power_manajemen\include\character.h
+	<string>
+
+1798032376 source:d:\grind\coolyeah\smt5\struktur data\materi\tubes\repo\baldur's_gate_3_party_dan_illithid_power_manajemen\src\main.cpp
+	<iostream>
+	"../include/CharacterRegistry.h"
+
