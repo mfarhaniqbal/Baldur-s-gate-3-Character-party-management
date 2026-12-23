@@ -1,9 +1,12 @@
+
 #include "../include/CharacterRegistry.h"
 
 #include <iostream>
 #include <iomanip>
 #include <algorithm>
 #include <cctype>
+
+using namespace std;
 
 namespace {
     // Array penyimpanan seluruh karakter.
@@ -12,15 +15,15 @@ namespace {
     bool registryInitialized = false;
 
     // Membuat nama menjadi lowercase untuk pencarian.
-    std::string normalizeName(const std::string& name) {
-        std::string result = name;
+    string normalizeName(const string& name) {
+        string result = name;
 
-        std::transform(
+        transform(
             result.begin(),
             result.end(),
             result.begin(),
             [](unsigned char c) {
-                return static_cast<char>(std::tolower(c));
+                return static_cast<char>(tolower(c));
             }
         );
 
@@ -30,8 +33,8 @@ namespace {
     // Membuat satu data Character.
     Character createCharacter(
         int id,
-        const std::string& name,
-        const std::string& characterClass,
+        const string& name,
+        const string& characterClass,
         int level,
         bool isPlayer
     ) {
@@ -88,35 +91,33 @@ void initializeCharacterRegistry() {
 // Menampilkan seluruh karakter.
 void displayAllCharacters() {
     if (!registryInitialized) {
-        std::cout << "Character Registry belum diinisialisasi.\n";
+        cout << "Character Registry belum diinisialisasi.\n";
         return;
     }
 
-    std::cout << "\n========== CHARACTER REGISTRY ==========\n";
+    cout << "\n========== CHARACTER REGISTRY ==========\n";
 
-    std::cout
-        << std::left
-        << std::setw(8) << "ID"
-        << std::setw(18) << "Name"
-        << std::setw(15) << "Class"
-        << std::setw(8) << "Level"
-        << "Type\n";
+    cout << left
+         << setw(8) << "ID"
+         << setw(18) << "Name"
+         << setw(15) << "Class"
+         << setw(8) << "Level"
+         << "Type\n";
 
-    std::cout << "----------------------------------------"
-              << "----------\n";
+    cout << "----------------------------------------"
+         << "----------\n";
 
     for (int i = 0; i < MAX_CHARACTERS; i++) {
-        std::cout
-            << std::left
-            << std::setw(8) << characterRegistry[i].characterID
-            << std::setw(18) << characterRegistry[i].characterName
-            << std::setw(15) << characterRegistry[i].characterClass
-            << std::setw(8) << characterRegistry[i].characterLevel
-            << (characterRegistry[i].isPlayer ? "Player" : "Companion")
-            << '\n';
+        cout << left
+             << setw(8) << characterRegistry[i].characterID
+             << setw(18) << characterRegistry[i].characterName
+             << setw(15) << characterRegistry[i].characterClass
+             << setw(8) << characterRegistry[i].characterLevel
+             << (characterRegistry[i].isPlayer ? "Player" : "Companion")
+             << '\n';
     }
 
-    std::cout << "========================================\n";
+    cout << "========================================\n";
 }
 
 // Mencari karakter berdasarkan ID.
@@ -135,18 +136,15 @@ Character* findCharacterByID(int id) {
 }
 
 // Mencari karakter berdasarkan nama.
-Character* findCharacterByName(const std::string& name) {
+Character* findCharacterByName(const string& name) {
     if (!registryInitialized) {
         return nullptr;
     }
 
-    std::string targetName = normalizeName(name);
+    string targetName = normalizeName(name);
 
     for (int i = 0; i < MAX_CHARACTERS; i++) {
-        if (
-            normalizeName(characterRegistry[i].characterName)
-            == targetName
-        ) {
+        if (normalizeName(characterRegistry[i].characterName) == targetName) {
             return &characterRegistry[i];
         }
     }
@@ -189,10 +187,7 @@ bool validateCharacterRegistry() {
 
         // Memeriksa ID dan nama duplikat.
         for (int j = i + 1; j < MAX_CHARACTERS; j++) {
-            if (
-                current.characterID ==
-                characterRegistry[j].characterID
-            ) {
+            if (current.characterID == characterRegistry[j].characterID) {
                 return false;
             }
 
@@ -205,6 +200,5 @@ bool validateCharacterRegistry() {
         }
     }
 
-    // Harus terdapat tepat satu karakter utama.
     return playerCount == 1;
 }
