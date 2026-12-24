@@ -48,3 +48,15 @@
 	"ActiveParty.h"
 	"CampRoster.h"
 
+1798118505 source:d:\grind\coolyeah\smt5\struktur data\materi\tubes\repo\baldur's_gate_3_party_dan_illithid_power_manajemen\src\illithidpower.cpp
+	"../include/IllithidPower.h"
+	<iostream>
+	<iomanip>
+	<algorithm>
+	<cctype>
+	<new>
+
+1798118471 d:\grind\coolyeah\smt5\struktur data\materi\tubes\repo\baldur's_gate_3_party_dan_illithid_power_manajemen\include\illithidpower.h
+	"Character.h"
+	<string>
+
