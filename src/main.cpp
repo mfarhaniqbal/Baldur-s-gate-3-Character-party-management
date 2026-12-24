@@ -8,6 +8,7 @@
 #include "../include/CampRoster.h"
 #include "../include/TransferIntegration.h"
 #include "../include/IllithidPower.h"
+#include "../include/IllithidPowerManagement.h"
 
 using namespace std;
 
@@ -47,6 +48,39 @@ void pauseScreen() {
 }
 
 // ==========================================
+// CHARACTER SELECTION HELPER
+// ==========================================
+
+Character* findManagedCharacter(
+    int characterID,
+    ActiveParty& party,
+    CampRoster& camp
+) {
+
+    Character* character = searchPartyMember(
+        party,
+        characterID
+    );
+
+    if (character != nullptr) {
+        return character;
+    }
+
+    return searchCampCompanion(camp, characterID);
+}
+
+void displayManagedCharacters(
+    ActiveParty& party,
+    CampRoster& camp
+) {
+
+    cout << "\n========== CHARACTER SELECTION ==========\n";
+
+    displayActiveParty(party);
+    displayCampRoster(camp);
+}
+
+// ==========================================
 // MODULE 1: CHARACTER REGISTRY
 // ==========================================
 
@@ -72,14 +106,12 @@ void characterRegistryMenu() {
 
         switch (choice) {
 
-            // VIEW ALL CHARACTERS
             case 1:
 
                 displayAllCharacters();
                 pauseScreen();
                 break;
 
-            // SEARCH BY ID
             case 2: {
 
                 int id;
@@ -107,7 +139,6 @@ void characterRegistryMenu() {
                 break;
             }
 
-            // SEARCH BY NAME
             case 3: {
 
                 string name;
@@ -178,21 +209,18 @@ void activePartyMenu(ActiveParty& party, CampRoster& camp) {
 
         switch (choice) {
 
-            // VIEW ACTIVE PARTY
             case 1:
 
                 displayActiveParty(party);
                 pauseScreen();
                 break;
 
-            // VIEW PARTY IN REVERSE
             case 2:
 
                 displayPartyReverse(party);
                 pauseScreen();
                 break;
 
-            // SEARCH PARTY MEMBER
             case 3: {
 
                 int id;
@@ -285,7 +313,6 @@ void activePartyMenu(ActiveParty& party, CampRoster& camp) {
                     } else {
 
                         cout << "Failed to move companion to Camp.\n";
-                        cout << "Check Camp capacity or data consistency.\n";
                     }
                 }
 
@@ -293,7 +320,6 @@ void activePartyMenu(ActiveParty& party, CampRoster& camp) {
                 break;
             }
 
-            // REORDER PARTY
             case 6: {
 
                 int id;
@@ -314,14 +340,12 @@ void activePartyMenu(ActiveParty& party, CampRoster& camp) {
                 } else {
 
                     cout << "Failed to reorder party.\n";
-                    cout << "Check Character ID, position, or Tav restriction.\n";
                 }
 
                 pauseScreen();
                 break;
             }
 
-            // VALIDATE PARTY & CAMP
             case 7:
 
                 if (validatePartyCampIntegration(party, camp)) {
@@ -376,14 +400,12 @@ void campRosterMenu(CampRoster& camp, ActiveParty& party) {
 
         switch (choice) {
 
-            // VIEW CAMP ROSTER
             case 1:
 
                 displayCampRoster(camp);
                 pauseScreen();
                 break;
 
-            // SEARCH BY ID
             case 2: {
 
                 int id;
@@ -411,7 +433,6 @@ void campRosterMenu(CampRoster& camp, ActiveParty& party) {
                 break;
             }
 
-            // SEARCH BY NAME
             case 3: {
 
                 string name;
@@ -422,7 +443,8 @@ void campRosterMenu(CampRoster& camp, ActiveParty& party) {
                     return;
                 }
 
-                Character* result = searchCampCompanionByName(camp, name);
+                Character* result =
+                    searchCampCompanionByName(camp, name);
 
                 if (result != nullptr) {
 
@@ -440,7 +462,6 @@ void campRosterMenu(CampRoster& camp, ActiveParty& party) {
                 break;
             }
 
-            // INVITE COMPANION TO PARTY
             case 4: {
 
                 int id;
@@ -467,7 +488,6 @@ void campRosterMenu(CampRoster& camp, ActiveParty& party) {
                     } else {
 
                         cout << "Failed to invite companion.\n";
-                        cout << "Check party capacity or data consistency.\n";
                     }
                 }
 
@@ -475,7 +495,6 @@ void campRosterMenu(CampRoster& camp, ActiveParty& party) {
                 break;
             }
 
-            // VALIDATE CAMP ROSTER
             case 5:
 
                 if (validateCampRoster(camp)) {
@@ -490,7 +509,6 @@ void campRosterMenu(CampRoster& camp, ActiveParty& party) {
                 pauseScreen();
                 break;
 
-            // VALIDATE INTEGRATION
             case 6:
 
                 if (validatePartyCampIntegration(party, camp)) {
@@ -520,7 +538,12 @@ void campRosterMenu(CampRoster& camp, ActiveParty& party) {
 // MODULE 4: ILLITHID POWER MANAGEMENT
 // ==========================================
 
-void illithidPowerMenu(PowerGraph& graph) {
+void illithidPowerMenu(
+    PowerGraph& graph,
+    TadpoleInventory& inventory,
+    ActiveParty& party,
+    CampRoster& camp
+) {
 
     int choice;
 
@@ -535,7 +558,12 @@ void illithidPowerMenu(PowerGraph& graph) {
         cout << "3. Search Power by Name\n";
         cout << "4. View Power Dependencies\n";
         cout << "5. Traverse Power Graph (DFS)\n";
-        cout << "6. Validate Power Graph\n";
+        cout << "6. View Character Powers\n";
+        cout << "7. View Available Powers\n";
+        cout << "8. Unlock Illithid Power\n";
+        cout << "9. View Tadpole Inventory\n";
+        cout << "10. Validate Power Graph\n";
+        cout << "11. Validate Tadpole Inventory\n";
         cout << "0. Back to Main Menu\n";
         cout << "========================================\n";
 
@@ -552,7 +580,7 @@ void illithidPowerMenu(PowerGraph& graph) {
                 pauseScreen();
                 break;
 
-            // SEARCH BY ID
+            // SEARCH POWER BY ID
             case 2: {
 
                 int id;
@@ -580,7 +608,7 @@ void illithidPowerMenu(PowerGraph& graph) {
                 break;
             }
 
-            // SEARCH BY NAME
+            // SEARCH POWER BY NAME
             case 3: {
 
                 string name;
@@ -625,7 +653,7 @@ void illithidPowerMenu(PowerGraph& graph) {
                 break;
             }
 
-            // GRAPH DFS TRAVERSAL
+            // GRAPH DFS
             case 5: {
 
                 int id;
@@ -640,8 +668,157 @@ void illithidPowerMenu(PowerGraph& graph) {
                 break;
             }
 
-            // VALIDATE GRAPH
-            case 6:
+            // VIEW CHARACTER POWERS
+            case 6: {
+
+                displayManagedCharacters(party, camp);
+
+                int characterID;
+
+                if (!readInt("Enter Character ID: ", characterID)) {
+                    return;
+                }
+
+                Character* character = findManagedCharacter(
+                    characterID,
+                    party,
+                    camp
+                );
+
+                if (character == nullptr) {
+
+                    cout << "Character not found in Party or Camp.\n";
+
+                } else {
+
+                    displayCharacterPowers(*character, graph);
+                }
+
+                pauseScreen();
+                break;
+            }
+
+            // VIEW AVAILABLE POWERS
+            case 7: {
+
+                displayManagedCharacters(party, camp);
+
+                int characterID;
+
+                if (!readInt("Enter Character ID: ", characterID)) {
+                    return;
+                }
+
+                Character* character = findManagedCharacter(
+                    characterID,
+                    party,
+                    camp
+                );
+
+                if (character == nullptr) {
+
+                    cout << "Character not found in Party or Camp.\n";
+
+                } else {
+
+                    displayAvailablePowers(
+                        *character,
+                        graph,
+                        inventory
+                    );
+                }
+
+                pauseScreen();
+                break;
+            }
+
+            // UNLOCK ILLITHID POWER
+            case 8: {
+
+                displayManagedCharacters(party, camp);
+
+                int characterID;
+                int powerID;
+
+                if (!readInt("Enter Character ID: ", characterID)) {
+                    return;
+                }
+
+                Character* character = findManagedCharacter(
+                    characterID,
+                    party,
+                    camp
+                );
+
+                if (character == nullptr) {
+
+                    cout << "Character not found in Party or Camp.\n";
+                    pauseScreen();
+                    break;
+                }
+
+                cout << "\nSelected Character: "
+                     << character->characterName << '\n';
+
+                if (!readInt("Enter Power ID to Unlock: ", powerID)) {
+                    return;
+                }
+
+                PowerUnlockStatus status = checkPowerUnlock(
+                    *character,
+                    graph,
+                    inventory,
+                    powerID
+                );
+
+                if (status != PowerUnlockStatus::READY) {
+
+                    cout << "\nUnlock Failed!\n";
+                    cout << getPowerUnlockStatusMessage(status) << '\n';
+
+                } else if (
+                    unlockPower(
+                        *character,
+                        graph,
+                        inventory,
+                        powerID
+                    )
+                ) {
+
+                    PowerVertex* power = findPowerByID(graph, powerID);
+
+                    cout << "\n========================================\n";
+                    cout << "       ILLITHID POWER UNLOCKED!\n";
+                    cout << "========================================\n";
+                    cout << "Character : " << character->characterName << '\n';
+
+                    if (power != nullptr) {
+                        cout << "Power     : " << power->powerName << '\n';
+                    }
+
+                    cout << "Tadpoles Remaining: "
+                         << inventory.availableCount << '\n';
+
+                    cout << "========================================\n";
+
+                } else {
+
+                    cout << "Power unlock failed.\n";
+                }
+
+                pauseScreen();
+                break;
+            }
+
+            // VIEW TADPOLE INVENTORY
+            case 9:
+
+                displayTadpoleInventory(inventory);
+                pauseScreen();
+                break;
+
+            // VALIDATE POWER GRAPH
+            case 10:
 
                 if (validatePowerGraph(graph)) {
 
@@ -650,6 +827,21 @@ void illithidPowerMenu(PowerGraph& graph) {
                 } else {
 
                     cout << "Power Graph validation failed.\n";
+                }
+
+                pauseScreen();
+                break;
+
+            // VALIDATE TADPOLE INVENTORY
+            case 11:
+
+                if (validateTadpoleInventory(inventory)) {
+
+                    cout << "Tadpole Inventory validation successful.\n";
+
+                } else {
+
+                    cout << "Tadpole Inventory validation failed.\n";
                 }
 
                 pauseScreen();
@@ -729,12 +921,24 @@ int main() {
     }
 
     // ======================================
+    // INITIALIZE TADPOLE INVENTORY
+    // ======================================
+
+    TadpoleInventory tadpoleInventory;
+
+    initializeTadpoleInventory(tadpoleInventory);
+
+    // ======================================
     // INITIAL VALIDATION
     // ======================================
 
-    if (!validatePartyCampIntegration(party, camp)) {
+    if (
+        !validatePartyCampIntegration(party, camp) ||
+        !validatePowerGraph(powerGraph) ||
+        !validateTadpoleInventory(tadpoleInventory)
+    ) {
 
-        cout << "Party and Camp initialization is inconsistent.\n";
+        cout << "Application initialization validation failed.\n";
 
         clearActiveParty(party);
         clearCampRoster(camp);
@@ -772,31 +976,32 @@ int main() {
 
         switch (choice) {
 
-            // CHARACTER REGISTRY
             case 1:
 
                 characterRegistryMenu();
                 break;
 
-            // ACTIVE PARTY
             case 2:
 
                 activePartyMenu(party, camp);
                 break;
 
-            // CAMP ROSTER
             case 3:
 
                 campRosterMenu(camp, party);
                 break;
 
-            // ILLITHID POWER GRAPH
             case 4:
 
-                illithidPowerMenu(powerGraph);
+                illithidPowerMenu(
+                    powerGraph,
+                    tadpoleInventory,
+                    party,
+                    camp
+                );
+
                 break;
 
-            // EXIT
             case 0:
 
                 running = false;
@@ -820,6 +1025,7 @@ int main() {
     clearPowerGraph(powerGraph);
 
     cout << "All resources successfully released.\n";
+
     cout << "\nThank you for playing BG3 Party Management Simulator!\n";
 
     return 0;
