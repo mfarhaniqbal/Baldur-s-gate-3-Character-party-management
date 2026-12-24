@@ -182,7 +182,6 @@ Pengujian yang disarankan meliputi:
 - Pencarian vertex, penelusuran DFS, pemeriksaan prerequisite AND/OR, dan deteksi siklus pada Graph.
 - Pembukaan power untuk karakter yang berbeda, pengurangan Tadpole, percobaan membuka power yang sudah dimiliki, serta kondisi resource habis.
 
-Jalankan seluruh skenario tersebut setelah kompilasi. Status fitur dan hasil pengujian pada README ini perlu diperbarui mengikuti hasil implementasi aktual.
 
 ## Batasan
 
@@ -197,7 +196,6 @@ Jalankan seluruh skenario tersebut setelah kompilasi. Status fitur dan hasil pen
 
 Pengembangan dilakukan per modul dan perubahan dicatat melalui commit Git agar proses pengerjaan dapat ditelusuri. Modul yang menjadi cakupan proyek adalah Character Registry, Active Party Management, Camp Roster Management, Transfer Integration, Illithid Power Graph, serta Unlock dan Tadpole Management.
 
-Fitur dan hasil pengujian yang belum dikonfirmasi sebaiknya ditandai kembali sebelum repository dijadikan versi final.
 
 ## Repository
 
@@ -210,5 +208,3 @@ URL GitHub: `https://github.com/mfarhaniqbal/Baldur-s-gate-3-Character-party-man
 3. Larian Studios. *Patch 5 Now Live* (30 November 2023).
 4. Larian Studios. *Patch 6 Now Live* (16 Februari 2024).
 5. *Instruksi Tugas Besar Struktur Data, Semester Ganjil 2026/2027*.
-
-Referensi detail mengenai prerequisite Illithid Powers sebaiknya ditambahkan dengan halaman sumber yang benar-benar digunakan saat finalisasi laporan.
