@@ -1,59 +1,393 @@
 
 #include <iostream>
+#include <string>
+#include <sstream>
+
 #include "../include/CharacterRegistry.h"
+#include "../include/ActiveParty.h"
 
 using namespace std;
 
-int main() {
-    cout << "========================================\n";
-    cout << " BG3 PARTY MANAGEMENT SIMULATOR\n";
-    cout << " Module 1: Character Registry\n";
-    cout << "========================================\n";
+// ==========================================
+// INPUT HELPER
+// ==========================================
 
-    // Inisialisasi seluruh karakter.
+bool readInt(const string& prompt, int& value) {
+
+    string input;
+
+    while (true) {
+
+        cout << prompt;
+
+        if (!getline(cin, input)) {
+            return false;
+        }
+
+        stringstream ss(input);
+        char extra;
+
+        if (ss >> value && !(ss >> extra)) {
+            return true;
+        }
+
+        cout << "Invalid input. Please enter a number.\n";
+    }
+}
+
+void pauseScreen() {
+    cout << "\nPress Enter to continue...";
+    string input;
+    getline(cin, input);
+}
+
+// ==========================================
+// MODULE 1: CHARACTER REGISTRY
+// ==========================================
+
+void characterRegistryMenu() {
+
+    int choice;
+
+    while (true) {
+
+        cout << "\n";
+        cout << "========================================\n";
+        cout << "         CHARACTER REGISTRY\n";
+        cout << "========================================\n";
+        cout << "1. View All Characters\n";
+        cout << "2. Search Character by ID\n";
+        cout << "3. Search Character by Name\n";
+        cout << "0. Back to Main Menu\n";
+        cout << "========================================\n";
+
+        if (!readInt("Choice: ", choice)) {
+            return;
+        }
+
+        switch (choice) {
+
+            case 1:
+                displayAllCharacters();
+                pauseScreen();
+                break;
+
+            case 2: {
+
+                int id;
+
+                if (!readInt("Enter Character ID: ", id)) {
+                    return;
+                }
+
+                Character* result = findCharacterByID(id);
+
+                if (result != nullptr) {
+
+                    cout << "\nCharacter Found!\n";
+                    cout << "ID    : " << result->characterID << '\n';
+                    cout << "Name  : " << result->characterName << '\n';
+                    cout << "Class : " << result->characterClass << '\n';
+                    cout << "Level : " << result->characterLevel << '\n';
+
+                } else {
+                    cout << "\nCharacter not found.\n";
+                }
+
+                pauseScreen();
+                break;
+            }
+
+            case 3: {
+
+                string name;
+
+                cout << "Enter Character Name: ";
+
+                if (!getline(cin, name)) {
+                    return;
+                }
+
+                Character* result = findCharacterByName(name);
+
+                if (result != nullptr) {
+
+                    cout << "\nCharacter Found!\n";
+                    cout << "ID    : " << result->characterID << '\n';
+                    cout << "Name  : " << result->characterName << '\n';
+                    cout << "Class : " << result->characterClass << '\n';
+                    cout << "Level : " << result->characterLevel << '\n';
+
+                } else {
+                    cout << "\nCharacter not found.\n";
+                }
+
+                pauseScreen();
+                break;
+            }
+
+            case 0:
+                return;
+
+            default:
+                cout << "Invalid menu choice.\n";
+                pauseScreen();
+        }
+    }
+}
+
+// ==========================================
+// MODULE 2: ACTIVE PARTY MANAGEMENT
+// ==========================================
+
+void activePartyMenu(ActiveParty& party) {
+
+    int choice;
+
+    while (true) {
+
+        cout << "\n";
+        cout << "========================================\n";
+        cout << "        ACTIVE PARTY MANAGEMENT\n";
+        cout << "========================================\n";
+        cout << "1. View Active Party\n";
+        cout << "2. View Party in Reverse\n";
+        cout << "3. Search Party Member\n";
+        cout << "4. Add Party Member\n";
+        cout << "5. Remove Party Member\n";
+        cout << "6. Reorder Party\n";
+        cout << "7. Validate Active Party\n";
+        cout << "0. Back to Main Menu\n";
+        cout << "========================================\n";
+
+        if (!readInt("Choice: ", choice)) {
+            return;
+        }
+
+        switch (choice) {
+
+            case 1:
+                displayActiveParty(party);
+                pauseScreen();
+                break;
+
+            case 2:
+                displayPartyReverse(party);
+                pauseScreen();
+                break;
+
+            case 3: {
+
+                int id;
+
+                if (!readInt("Enter Character ID: ", id)) {
+                    return;
+                }
+
+                Character* result = searchPartyMember(party, id);
+
+                if (result != nullptr) {
+
+                    cout << "\nCharacter Found in Active Party!\n";
+                    cout << "Name  : " << result->characterName << '\n';
+                    cout << "Class : " << result->characterClass << '\n';
+
+                } else {
+                    cout << "\nCharacter is not in Active Party.\n";
+                }
+
+                pauseScreen();
+                break;
+            }
+
+            case 4: {
+
+                int id;
+
+                if (!readInt("Enter Character ID: ", id)) {
+                    return;
+                }
+
+                Character* character = findCharacterByID(id);
+
+                if (character == nullptr) {
+
+                    cout << "Character does not exist.\n";
+
+                } else if (searchPartyMember(party, id) != nullptr) {
+
+                    cout << "Character is already in Active Party.\n";
+
+                } else if (character->isPlayer) {
+
+                    cout << "Tav is already a permanent party member.\n";
+
+                } else if (party.count >= MAX_PARTY_SIZE) {
+
+                    cout << "Party is full. Maximum capacity is 4.\n";
+
+                } else if (insertPartyMember(party, character)) {
+
+                    cout << character->characterName
+                         << " successfully added to Active Party.\n";
+
+                } else {
+
+                    cout << "Failed to add character.\n";
+                }
+
+                pauseScreen();
+                break;
+            }
+
+            case 5: {
+
+                int id;
+
+                if (!readInt("Enter Character ID: ", id)) {
+                    return;
+                }
+
+                if (deletePartyMember(party, id)) {
+
+                    cout << "Character successfully removed from Active Party.\n";
+
+                } else {
+
+                    cout << "Failed to remove character.\n";
+                    cout << "Check Character ID or party restrictions.\n";
+                }
+
+                pauseScreen();
+                break;
+            }
+
+            case 6: {
+
+                int id;
+                int position;
+
+                if (!readInt("Enter Character ID: ", id)) {
+                    return;
+                }
+
+                if (!readInt("Enter New Position: ", position)) {
+                    return;
+                }
+
+                if (reorderParty(party, id, position)) {
+
+                    cout << "Party position successfully updated.\n";
+
+                } else {
+
+                    cout << "Failed to reorder party.\n";
+                    cout << "Check Character ID, position, or Tav restriction.\n";
+                }
+
+                pauseScreen();
+                break;
+            }
+
+            case 7:
+
+                if (validateActiveParty(party)) {
+                    cout << "Active Party validation successful.\n";
+                } else {
+                    cout << "Active Party validation failed.\n";
+                }
+
+                pauseScreen();
+                break;
+
+            case 0:
+                return;
+
+            default:
+                cout << "Invalid menu choice.\n";
+                pauseScreen();
+        }
+    }
+}
+
+// ==========================================
+// MAIN MENU
+// ==========================================
+
+int main() {
+
+    // Initialize Character Registry sekali.
     initializeCharacterRegistry();
 
-    // Validasi data.
     if (!validateCharacterRegistry()) {
-        cout << "\nCharacter Registry validation failed!\n";
+        cout << "Character Registry initialization failed.\n";
         return 1;
     }
 
-    cout << "\nCharacter Registry berhasil diinisialisasi.\n";
-    cout << "Total Character: " << getCharacterCount() << '\n';
+    // Initialize Active Party sekali.
+    ActiveParty party;
 
-    // Menampilkan seluruh karakter.
-    displayAllCharacters();
-
-    // Pengujian pencarian berdasarkan ID.
-    cout << "\n========== SEARCH BY ID ==========\n";
-
-    Character* resultID = findCharacterByID(2);
-
-    if (resultID != nullptr) {
-        cout << "Character Found!\n";
-        cout << "ID    : " << resultID->characterID << '\n';
-        cout << "Name  : " << resultID->characterName << '\n';
-        cout << "Class : " << resultID->characterClass << '\n';
-    } else {
-        cout << "Character not found.\n";
+    if (!initializeActiveParty(party)) {
+        cout << "Active Party initialization failed.\n";
+        return 1;
     }
 
-    // Pengujian pencarian berdasarkan nama.
-    cout << "\n========== SEARCH BY NAME ==========\n";
+    int choice;
 
-    Character* resultName = findCharacterByName("shadowheart");
+    bool running = true;
 
-    if (resultName != nullptr) {
-        cout << "Character Found!\n";
-        cout << "ID    : " << resultName->characterID << '\n';
-        cout << "Name  : " << resultName->characterName << '\n';
-        cout << "Class : " << resultName->characterClass << '\n';
-    } else {
-        cout << "Character not found.\n";
+    while (running) {
+
+        cout << "\n";
+        cout << "========================================\n";
+        cout << "         BALDUR'S GATE III\n";
+        cout << "      PARTY MANAGEMENT SIMULATOR\n";
+        cout << "========================================\n";
+        cout << "1. Character Registry\n";
+        cout << "2. Active Party Management\n";
+        cout << "3. Camp Roster Management [Planned]\n";
+        cout << "4. Illithid Power Management [Planned]\n";
+        cout << "0. Exit Application\n";
+        cout << "========================================\n";
+
+        if (!readInt("Select Module: ", choice)) {
+            break;
+        }
+
+        switch (choice) {
+
+            case 1:
+                characterRegistryMenu();
+                break;
+
+            case 2:
+                activePartyMenu(party);
+                break;
+
+            case 3:
+                cout << "\nCamp Roster module is not implemented yet.\n";
+                pauseScreen();
+                break;
+
+            case 4:
+                cout << "\nIllithid Power module is not implemented yet.\n";
+                pauseScreen();
+                break;
+
+            case 0:
+                running = false;
+                break;
+
+            default:
+                cout << "Invalid module selection.\n";
+                pauseScreen();
+        }
     }
 
-    cout << "\nCharacter Registry ready.\n";
+    // Cleanup sebelum program berakhir.
+    clearActiveParty(party);
+
+    cout << "\nThank you for playing BG3 Party Management Simulator!\n";
 
     return 0;
 }
