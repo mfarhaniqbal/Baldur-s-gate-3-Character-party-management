@@ -6,6 +6,7 @@
 #include "../include/CharacterRegistry.h"
 #include "../include/ActiveParty.h"
 #include "../include/CampRoster.h"
+#include "../include/TransferIntegration.h"
 
 using namespace std;
 
@@ -92,6 +93,7 @@ void characterRegistryMenu() {
                     cout << "ID    : " << result->characterID << '\n';
                     cout << "Name  : " << result->characterName << '\n';
                     cout << "Class : " << result->characterClass << '\n';
+                    cout << "Level : " << result->characterLevel << '\n';
 
                 } else {
 
@@ -120,6 +122,7 @@ void characterRegistryMenu() {
                     cout << "ID    : " << result->characterID << '\n';
                     cout << "Name  : " << result->characterName << '\n';
                     cout << "Class : " << result->characterClass << '\n';
+                    cout << "Level : " << result->characterLevel << '\n';
 
                 } else {
 
@@ -145,7 +148,7 @@ void characterRegistryMenu() {
 // MODULE 2: ACTIVE PARTY MANAGEMENT
 // ==========================================
 
-void activePartyMenu(ActiveParty& party) {
+void activePartyMenu(ActiveParty& party, CampRoster& camp) {
 
     int choice;
 
@@ -158,10 +161,10 @@ void activePartyMenu(ActiveParty& party) {
         cout << "1. View Active Party\n";
         cout << "2. View Party in Reverse\n";
         cout << "3. Search Party Member\n";
-        cout << "4. Add Party Member\n";
-        cout << "5. Remove Party Member\n";
+        cout << "4. Invite Companion from Camp\n";
+        cout << "5. Move Companion to Camp\n";
         cout << "6. Reorder Party\n";
-        cout << "7. Validate Active Party\n";
+        cout << "7. Validate Party & Camp Integration\n";
         cout << "0. Back to Main Menu\n";
         cout << "========================================\n";
 
@@ -171,18 +174,21 @@ void activePartyMenu(ActiveParty& party) {
 
         switch (choice) {
 
+            // VIEW ACTIVE PARTY
             case 1:
 
                 displayActiveParty(party);
                 pauseScreen();
                 break;
 
+            // VIEW REVERSE
             case 2:
 
                 displayPartyReverse(party);
                 pauseScreen();
                 break;
 
+            // SEARCH PARTY MEMBER
             case 3: {
 
                 int id;
@@ -196,6 +202,7 @@ void activePartyMenu(ActiveParty& party) {
                 if (result != nullptr) {
 
                     cout << "\nCharacter Found in Active Party!\n";
+                    cout << "ID    : " << result->characterID << '\n';
                     cout << "Name  : " << result->characterName << '\n';
                     cout << "Class : " << result->characterClass << '\n';
 
@@ -208,68 +215,81 @@ void activePartyMenu(ActiveParty& party) {
                 break;
             }
 
+            // INVITE COMPANION FROM CAMP
             case 4: {
 
                 int id;
 
-                if (!readInt("Enter Character ID: ", id)) {
+                if (!readInt("Enter Companion ID: ", id)) {
                     return;
                 }
 
-                Character* character = findCharacterByID(id);
+                Character* character = searchCampCompanion(camp, id);
 
                 if (character == nullptr) {
 
-                    cout << "Character does not exist.\n";
-
-                } else if (searchPartyMember(party, id) != nullptr) {
-
-                    cout << "Character is already in Active Party.\n";
-
-                } else if (character->isPlayer) {
-
-                    cout << "Tav is already a permanent party member.\n";
-
-                } else if (party.count >= MAX_PARTY_SIZE) {
-
-                    cout << "Party is full. Maximum capacity is 4.\n";
-
-                } else if (insertPartyMember(party, character)) {
-
-                    cout << character->characterName
-                         << " successfully added to Active Party.\n";
+                    cout << "Companion not found in Camp Roster.\n";
 
                 } else {
 
-                    cout << "Failed to add character.\n";
+                    string characterName = character->characterName;
+
+                    if (inviteCompanionToParty(camp, party, id)) {
+
+                        cout << characterName
+                             << " successfully invited to Active Party.\n";
+
+                    } else {
+
+                        cout << "Failed to invite companion.\n";
+                        cout << "Check party capacity or data consistency.\n";
+                    }
                 }
 
                 pauseScreen();
                 break;
             }
 
+            // MOVE COMPANION TO CAMP
             case 5: {
 
                 int id;
 
-                if (!readInt("Enter Character ID: ", id)) {
+                if (!readInt("Enter Companion ID: ", id)) {
                     return;
                 }
 
-                if (deletePartyMember(party, id)) {
+                Character* character = searchPartyMember(party, id);
 
-                    cout << "Character successfully removed from Active Party.\n";
+                if (character == nullptr) {
+
+                    cout << "Character not found in Active Party.\n";
+
+                } else if (character->isPlayer) {
+
+                    cout << "Tav cannot be moved to Camp.\n";
 
                 } else {
 
-                    cout << "Failed to remove character.\n";
-                    cout << "Check Character ID or party restrictions.\n";
+                    string characterName = character->characterName;
+
+                    if (moveCompanionToCamp(party, camp, id)) {
+
+                        cout << characterName
+                             << " successfully moved to Camp.\n";
+
+                    } else {
+
+                        cout << "Failed to move companion to Camp.\n";
+                        cout << "Check Camp capacity or data consistency.\n";
+                    }
                 }
 
                 pauseScreen();
                 break;
             }
 
+            // REORDER PARTY
             case 6: {
 
                 int id;
@@ -290,18 +310,20 @@ void activePartyMenu(ActiveParty& party) {
                 } else {
 
                     cout << "Failed to reorder party.\n";
+                    cout << "Check Character ID, position, or Tav restriction.\n";
                 }
 
                 pauseScreen();
                 break;
             }
 
+            // VALIDATE INTEGRATION
             case 7:
 
-                if (validateActiveParty(party)) {
-                    cout << "Active Party validation successful.\n";
+                if (validatePartyCampIntegration(party, camp)) {
+                    cout << "Party and Camp integration is valid.\n";
                 } else {
-                    cout << "Active Party validation failed.\n";
+                    cout << "Party and Camp integration validation failed.\n";
                 }
 
                 pauseScreen();
@@ -322,7 +344,7 @@ void activePartyMenu(ActiveParty& party) {
 // MODULE 3: CAMP ROSTER MANAGEMENT
 // ==========================================
 
-void campRosterMenu(CampRoster& camp) {
+void campRosterMenu(CampRoster& camp, ActiveParty& party) {
 
     int choice;
 
@@ -335,9 +357,9 @@ void campRosterMenu(CampRoster& camp) {
         cout << "1. View Camp Roster\n";
         cout << "2. Search Companion by ID\n";
         cout << "3. Search Companion by Name\n";
-        cout << "4. Add Companion to Camp\n";
-        cout << "5. Remove Companion from Camp\n";
-        cout << "6. Validate Camp Roster\n";
+        cout << "4. Invite Companion to Active Party\n";
+        cout << "5. Validate Camp Roster\n";
+        cout << "6. Validate Party & Camp Integration\n";
         cout << "0. Back to Main Menu\n";
         cout << "========================================\n";
 
@@ -393,8 +415,7 @@ void campRosterMenu(CampRoster& camp) {
                     return;
                 }
 
-                Character* result =
-                    searchCampCompanionByName(camp, name);
+                Character* result = searchCampCompanionByName(camp, name);
 
                 if (result != nullptr) {
 
@@ -412,66 +433,35 @@ void campRosterMenu(CampRoster& camp) {
                 break;
             }
 
-            // ADD COMPANION
+            // INVITE COMPANION TO PARTY
             case 4: {
 
                 int id;
 
-                if (!readInt("Enter Character ID: ", id)) {
+                if (!readInt("Enter Companion ID: ", id)) {
                     return;
                 }
 
-                Character* character = findCharacterByID(id);
+                Character* character = searchCampCompanion(camp, id);
 
                 if (character == nullptr) {
 
-                    cout << "Character does not exist.\n";
-
-                } else if (
-                    searchCampCompanion(camp, id) != nullptr
-                ) {
-
-                    cout << "Companion is already in Camp Roster.\n";
-
-                } else if (character->isPlayer) {
-
-                    cout << "Tav cannot be added to Camp Roster.\n";
-
-                } else if (camp.count >= MAX_CAMP_SIZE) {
-
-                    cout << "Camp Roster is full.\n";
-
-                } else if (insertCampCompanion(camp, character)) {
-
-                    cout << character->characterName
-                         << " successfully added to Camp Roster.\n";
+                    cout << "Companion not found in Camp Roster.\n";
 
                 } else {
 
-                    cout << "Failed to add companion.\n";
-                }
+                    string characterName = character->characterName;
 
-                pauseScreen();
-                break;
-            }
+                    if (inviteCompanionToParty(camp, party, id)) {
 
-            // REMOVE COMPANION
-            case 5: {
+                        cout << characterName
+                             << " successfully invited to Active Party.\n";
 
-                int id;
+                    } else {
 
-                if (!readInt("Enter Character ID: ", id)) {
-                    return;
-                }
-
-                if (deleteCampCompanion(camp, id)) {
-
-                    cout << "Companion successfully removed from Camp Roster.\n";
-
-                } else {
-
-                    cout << "Failed to remove companion.\n";
-                    cout << "Check Character ID.\n";
+                        cout << "Failed to invite companion.\n";
+                        cout << "Check party capacity or data consistency.\n";
+                    }
                 }
 
                 pauseScreen();
@@ -479,12 +469,24 @@ void campRosterMenu(CampRoster& camp) {
             }
 
             // VALIDATE CAMP ROSTER
-            case 6:
+            case 5:
 
                 if (validateCampRoster(camp)) {
                     cout << "Camp Roster validation successful.\n";
                 } else {
                     cout << "Camp Roster validation failed.\n";
+                }
+
+                pauseScreen();
+                break;
+
+            // VALIDATE INTEGRATION
+            case 6:
+
+                if (validatePartyCampIntegration(party, camp)) {
+                    cout << "Party and Camp integration is valid.\n";
+                } else {
+                    cout << "Party and Camp integration validation failed.\n";
                 }
 
                 pauseScreen();
@@ -532,6 +534,17 @@ int main() {
         return 1;
     }
 
+    // Validate initial integration.
+    if (!validatePartyCampIntegration(party, camp)) {
+
+        cout << "Party and Camp initialization is inconsistent.\n";
+
+        clearActiveParty(party);
+        clearCampRoster(camp);
+
+        return 1;
+    }
+
     int choice;
     bool running = true;
 
@@ -560,11 +573,11 @@ int main() {
                 break;
 
             case 2:
-                activePartyMenu(party);
+                activePartyMenu(party, camp);
                 break;
 
             case 3:
-                campRosterMenu(camp);
+                campRosterMenu(camp, party);
                 break;
 
             case 4:
@@ -584,7 +597,7 @@ int main() {
         }
     }
 
-    // Cleanup seluruh Linked List.
+    // Cleanup sebelum program berakhir.
     clearActiveParty(party);
     clearCampRoster(camp);
 
