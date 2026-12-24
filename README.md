@@ -201,7 +201,7 @@ Fitur dan hasil pengujian yang belum dikonfirmasi sebaiknya ditandai kembali seb
 
 ## Repository
 
-URL GitHub: `[Masukkan URL repository GitHub]`
+URL GitHub: `https://github.com/mfarhaniqbal/Baldur-s-gate-3-Character-party-management`
 
 ## Referensi
 
