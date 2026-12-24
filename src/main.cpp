@@ -5,6 +5,7 @@
 
 #include "../include/CharacterRegistry.h"
 #include "../include/ActiveParty.h"
+#include "../include/CampRoster.h"
 
 using namespace std;
 
@@ -36,7 +37,9 @@ bool readInt(const string& prompt, int& value) {
 }
 
 void pauseScreen() {
+
     cout << "\nPress Enter to continue...";
+
     string input;
     getline(cin, input);
 }
@@ -68,6 +71,7 @@ void characterRegistryMenu() {
         switch (choice) {
 
             case 1:
+
                 displayAllCharacters();
                 pauseScreen();
                 break;
@@ -88,9 +92,9 @@ void characterRegistryMenu() {
                     cout << "ID    : " << result->characterID << '\n';
                     cout << "Name  : " << result->characterName << '\n';
                     cout << "Class : " << result->characterClass << '\n';
-                    cout << "Level : " << result->characterLevel << '\n';
 
                 } else {
+
                     cout << "\nCharacter not found.\n";
                 }
 
@@ -116,9 +120,9 @@ void characterRegistryMenu() {
                     cout << "ID    : " << result->characterID << '\n';
                     cout << "Name  : " << result->characterName << '\n';
                     cout << "Class : " << result->characterClass << '\n';
-                    cout << "Level : " << result->characterLevel << '\n';
 
                 } else {
+
                     cout << "\nCharacter not found.\n";
                 }
 
@@ -130,6 +134,7 @@ void characterRegistryMenu() {
                 return;
 
             default:
+
                 cout << "Invalid menu choice.\n";
                 pauseScreen();
         }
@@ -167,11 +172,13 @@ void activePartyMenu(ActiveParty& party) {
         switch (choice) {
 
             case 1:
+
                 displayActiveParty(party);
                 pauseScreen();
                 break;
 
             case 2:
+
                 displayPartyReverse(party);
                 pauseScreen();
                 break;
@@ -193,6 +200,7 @@ void activePartyMenu(ActiveParty& party) {
                     cout << "Class : " << result->characterClass << '\n';
 
                 } else {
+
                     cout << "\nCharacter is not in Active Party.\n";
                 }
 
@@ -282,7 +290,6 @@ void activePartyMenu(ActiveParty& party) {
                 } else {
 
                     cout << "Failed to reorder party.\n";
-                    cout << "Check Character ID, position, or Tav restriction.\n";
                 }
 
                 pauseScreen();
@@ -304,6 +311,190 @@ void activePartyMenu(ActiveParty& party) {
                 return;
 
             default:
+
+                cout << "Invalid menu choice.\n";
+                pauseScreen();
+        }
+    }
+}
+
+// ==========================================
+// MODULE 3: CAMP ROSTER MANAGEMENT
+// ==========================================
+
+void campRosterMenu(CampRoster& camp) {
+
+    int choice;
+
+    while (true) {
+
+        cout << "\n";
+        cout << "========================================\n";
+        cout << "          CAMP ROSTER MANAGEMENT\n";
+        cout << "========================================\n";
+        cout << "1. View Camp Roster\n";
+        cout << "2. Search Companion by ID\n";
+        cout << "3. Search Companion by Name\n";
+        cout << "4. Add Companion to Camp\n";
+        cout << "5. Remove Companion from Camp\n";
+        cout << "6. Validate Camp Roster\n";
+        cout << "0. Back to Main Menu\n";
+        cout << "========================================\n";
+
+        if (!readInt("Choice: ", choice)) {
+            return;
+        }
+
+        switch (choice) {
+
+            // VIEW CAMP ROSTER
+            case 1:
+
+                displayCampRoster(camp);
+                pauseScreen();
+                break;
+
+            // SEARCH BY ID
+            case 2: {
+
+                int id;
+
+                if (!readInt("Enter Character ID: ", id)) {
+                    return;
+                }
+
+                Character* result = searchCampCompanion(camp, id);
+
+                if (result != nullptr) {
+
+                    cout << "\nCompanion Found!\n";
+                    cout << "ID    : " << result->characterID << '\n';
+                    cout << "Name  : " << result->characterName << '\n';
+                    cout << "Class : " << result->characterClass << '\n';
+                    cout << "Level : " << result->characterLevel << '\n';
+
+                } else {
+
+                    cout << "\nCompanion not found in Camp Roster.\n";
+                }
+
+                pauseScreen();
+                break;
+            }
+
+            // SEARCH BY NAME
+            case 3: {
+
+                string name;
+
+                cout << "Enter Companion Name: ";
+
+                if (!getline(cin, name)) {
+                    return;
+                }
+
+                Character* result =
+                    searchCampCompanionByName(camp, name);
+
+                if (result != nullptr) {
+
+                    cout << "\nCompanion Found!\n";
+                    cout << "ID    : " << result->characterID << '\n';
+                    cout << "Name  : " << result->characterName << '\n';
+                    cout << "Class : " << result->characterClass << '\n';
+
+                } else {
+
+                    cout << "\nCompanion not found in Camp Roster.\n";
+                }
+
+                pauseScreen();
+                break;
+            }
+
+            // ADD COMPANION
+            case 4: {
+
+                int id;
+
+                if (!readInt("Enter Character ID: ", id)) {
+                    return;
+                }
+
+                Character* character = findCharacterByID(id);
+
+                if (character == nullptr) {
+
+                    cout << "Character does not exist.\n";
+
+                } else if (
+                    searchCampCompanion(camp, id) != nullptr
+                ) {
+
+                    cout << "Companion is already in Camp Roster.\n";
+
+                } else if (character->isPlayer) {
+
+                    cout << "Tav cannot be added to Camp Roster.\n";
+
+                } else if (camp.count >= MAX_CAMP_SIZE) {
+
+                    cout << "Camp Roster is full.\n";
+
+                } else if (insertCampCompanion(camp, character)) {
+
+                    cout << character->characterName
+                         << " successfully added to Camp Roster.\n";
+
+                } else {
+
+                    cout << "Failed to add companion.\n";
+                }
+
+                pauseScreen();
+                break;
+            }
+
+            // REMOVE COMPANION
+            case 5: {
+
+                int id;
+
+                if (!readInt("Enter Character ID: ", id)) {
+                    return;
+                }
+
+                if (deleteCampCompanion(camp, id)) {
+
+                    cout << "Companion successfully removed from Camp Roster.\n";
+
+                } else {
+
+                    cout << "Failed to remove companion.\n";
+                    cout << "Check Character ID.\n";
+                }
+
+                pauseScreen();
+                break;
+            }
+
+            // VALIDATE CAMP ROSTER
+            case 6:
+
+                if (validateCampRoster(camp)) {
+                    cout << "Camp Roster validation successful.\n";
+                } else {
+                    cout << "Camp Roster validation failed.\n";
+                }
+
+                pauseScreen();
+                break;
+
+            case 0:
+                return;
+
+            default:
+
                 cout << "Invalid menu choice.\n";
                 pauseScreen();
         }
@@ -316,7 +507,7 @@ void activePartyMenu(ActiveParty& party) {
 
 int main() {
 
-    // Initialize Character Registry sekali.
+    // Initialize Character Registry.
     initializeCharacterRegistry();
 
     if (!validateCharacterRegistry()) {
@@ -324,7 +515,7 @@ int main() {
         return 1;
     }
 
-    // Initialize Active Party sekali.
+    // Initialize Active Party.
     ActiveParty party;
 
     if (!initializeActiveParty(party)) {
@@ -332,8 +523,16 @@ int main() {
         return 1;
     }
 
-    int choice;
+    // Initialize Camp Roster.
+    CampRoster camp;
 
+    if (!initializeCampRoster(camp)) {
+        cout << "Camp Roster initialization failed.\n";
+        clearActiveParty(party);
+        return 1;
+    }
+
+    int choice;
     bool running = true;
 
     while (running) {
@@ -345,7 +544,7 @@ int main() {
         cout << "========================================\n";
         cout << "1. Character Registry\n";
         cout << "2. Active Party Management\n";
-        cout << "3. Camp Roster Management [Planned]\n";
+        cout << "3. Camp Roster Management\n";
         cout << "4. Illithid Power Management [Planned]\n";
         cout << "0. Exit Application\n";
         cout << "========================================\n";
@@ -365,11 +564,11 @@ int main() {
                 break;
 
             case 3:
-                cout << "\nCamp Roster module is not implemented yet.\n";
-                pauseScreen();
+                campRosterMenu(camp);
                 break;
 
             case 4:
+
                 cout << "\nIllithid Power module is not implemented yet.\n";
                 pauseScreen();
                 break;
@@ -379,13 +578,15 @@ int main() {
                 break;
 
             default:
+
                 cout << "Invalid module selection.\n";
                 pauseScreen();
         }
     }
 
-    // Cleanup sebelum program berakhir.
+    // Cleanup seluruh Linked List.
     clearActiveParty(party);
+    clearCampRoster(camp);
 
     cout << "\nThank you for playing BG3 Party Management Simulator!\n";
 
