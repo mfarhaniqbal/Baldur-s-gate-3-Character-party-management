@@ -199,20 +199,6 @@ Pengembangan dilakukan per modul dan perubahan dicatat melalui commit Git agar p
 
 Fitur dan hasil pengujian yang belum dikonfirmasi sebaiknya ditandai kembali sebelum repository dijadikan versi final.
 
-## Identitas Pengembang
-
-Lengkapi bagian ini sebelum repository dikumpulkan.
-
-| Keterangan | Identitas |
-|---|---|
-| Nama | `[Nama mahasiswa]` |
-| NIM | `[NIM]` |
-| Program/Kelas | `[Program studi atau kelas]` |
-| Mata Kuliah | Struktur Data |
-| Semester | Ganjil 2026/2027 |
-
-Untuk pengerjaan kelompok, tambahkan identitas seluruh anggota (maksimal tiga orang) pada tabel di atas.
-
 ## Repository
 
 URL GitHub: `[Masukkan URL repository GitHub]`
